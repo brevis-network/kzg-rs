@@ -46,7 +46,7 @@ dependencies = [
 [[package]]
 name = "bls12_381"
 version = "0.8.0"
-source = "git+https://github.com/brevis-network/bls12_381?branch=patch-v1.0.1-rv64#79fbbface08629528c9ef6e326d98e38901c39bf"
+source = "git+https://github.com/brevis-network/bls12_381?rev=7ba2d72f70e95809239bbf1e8d477ec239a4655c#7ba2d72f70e95809239bbf1e8d477ec239a4655c"
 dependencies = [
  "cfg-if",
  "ff",
@@ -380,8 +380,8 @@ dependencies = [
 
 [[package]]
 name = "pico-patch-libs"
-version = "1.2.2"
-source = "git+https://github.com/brevis-network/pico.git?branch=rv64#b7587ca6378e56af5c82283f5c0ae2da465088fd"
+version = "3.2.0"
+source = "git+https://github.com/brevis-network/pico?rev=7de129bba0daa7808989c408a5b7611abedf100e#7de129bba0daa7808989c408a5b7611abedf100e"
 dependencies = [
  "bincode",
  "elliptic-curve",
