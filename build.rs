@@ -197,12 +197,39 @@ fn main() {
             .extend_from_slice(unsafe { &std::mem::transmute::<Scalar, [u8; 32]>(v) });
     });
 
+    // The points are read back by transmuting these bytes, so they hold the target's memory layout
+    // of `G1Affine` and `G2Affine`. In the zkVM a field element holds its canonical value, not the
+    // Montgomery form this script's host build holds, so the coordinates are written canonically
+    // there: little-endian, the byte reversal of `to_uncompressed`'s big-endian field elements.
+    let zkvm = env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("zkvm");
+    let canonical = |raw: &mut [u8], at: usize, be: &[u8]| {
+        for (dst, src) in raw[at..at + 48].iter_mut().zip(be.iter().rev()) {
+            *dst = *src;
+        }
+    };
+
     g1_points.iter().for_each(|&v| {
-        g1_bytes.extend_from_slice(unsafe { &std::mem::transmute::<G1Affine, [u8; 104]>(v) });
+        let mut raw = unsafe { std::mem::transmute::<G1Affine, [u8; 104]>(v) };
+        if zkvm {
+            // `x || y`; no setup point is the identity, so no flag bit is set.
+            let u = v.to_uncompressed();
+            canonical(&mut raw, 0, &u[..48]);
+            canonical(&mut raw, 48, &u[48..]);
+        }
+        g1_bytes.extend_from_slice(&raw);
     });
 
     g2_points.iter().for_each(|&v| {
-        g2_bytes.extend_from_slice(unsafe { &std::mem::transmute::<G2Affine, [u8; 200]>(v) });
+        let mut raw = unsafe { std::mem::transmute::<G2Affine, [u8; 200]>(v) };
+        if zkvm {
+            // `x.c1 || x.c0 || y.c1 || y.c0`, where memory holds `x.c0, x.c1, y.c0, y.c1`.
+            let u = v.to_uncompressed();
+            canonical(&mut raw, 0, &u[48..96]);
+            canonical(&mut raw, 48, &u[..48]);
+            canonical(&mut raw, 96, &u[144..]);
+            canonical(&mut raw, 144, &u[96..144]);
+        }
+        g2_bytes.extend_from_slice(&raw);
     });
 
     let mut roots_of_unity_file = fs::OpenOptions::new()
