@@ -13,7 +13,7 @@ hex = { version = "0.4.3", default-features = false, features = ["alloc"] }
 # bls12_381 is pinned by commit, here and under [build-dependencies], like every patched crate pico
 # pins. When it moves, move both revs and the lockfile; pico then moves its pin of this crate.
 # docs/patched-crates.md in pico has the steps.
-bls12_381 = { git = "https://github.com/brevis-network/bls12_381", rev = "e7fa7822b1140f914ec4dee32c4adf8b842728a2", default-features = false, features = [
+bls12_381 = { git = "https://github.com/brevis-network/bls12_381", rev = "c4ac85d7b6937be24006d80b6e900a438fba7e0a", default-features = false, features = [
     "groups",
     "pairings",
     "alloc",
@@ -34,7 +34,7 @@ serde_derive = "1.0"
 serde = { version = "^1.0", features = ["derive"] }
 
 [build-dependencies]
-bls12_381 = { git = "https://github.com/brevis-network/bls12_381", rev = "e7fa7822b1140f914ec4dee32c4adf8b842728a2", default-features = false, features = [
+bls12_381 = { git = "https://github.com/brevis-network/bls12_381", rev = "c4ac85d7b6937be24006d80b6e900a438fba7e0a", default-features = false, features = [
     "groups",
     "pairings",
     "alloc",
